@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingHorizontal: 20,
   },
-  signbtn: {
+    signbtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

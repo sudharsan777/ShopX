@@ -33,6 +33,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="signin" options={{ presentation: 'modal' }} />
             <Stack.Screen name="signup" options={{ headerShown: false, presentation: 'modal' }} />
+            <Stack.Screen name="bracelet-try-on" options={{ headerShown: false }} />
             <Stack.Screen name="product/[id]" options={{ headerShown: false, animation: "slide_from_right" }} />
           </Stack>
         </CartProvider>

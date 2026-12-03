@@ -17,6 +17,7 @@
     },
     "android": {
       "package": "com.shopx.app",
+      "permissions": ["android.permission.CAMERA"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"

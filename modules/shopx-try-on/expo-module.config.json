@@ -1,6 +1,9 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["expo.modules.shopxtryon.ShopXTryOnModule"]
+    "modules": [
+      "expo.modules.shopxtryon.ShopXTryOnModule",
+      "expo.modules.shopxtryon.SnapLensLookupModule"
+    ]
   }
 }

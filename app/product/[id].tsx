@@ -109,6 +109,9 @@ function ProductContent({ id }: { id: number }) {
     ...(Array.isArray(product.images) ? product.images.map(image => typeof image === 'string' ? image : image?.image_url) : []),
   ].filter((image): image is string => typeof image === 'string' && image.length > 0))) : [];
   const related = product ? products.filter(item => item.id !== id && item.category_slug === product.category_slug).slice(0, 8) : [];
+  const isBracelet = product && [product.category_slug, product.category].some(
+    value => /^bracelets?$/i.test(value?.trim() ?? ''),
+  );
   const canTryOn = product && modes.some(mode => supportsTryOn(product, mode.id));
   const specs = product ? [
     ['Gold purity', product.gold_purity], ['Weight', product.weight],
@@ -183,6 +186,10 @@ function ProductContent({ id }: { id: number }) {
                 onPress={() => { setQuantity(selected + 1); setFeedback(''); }} style={styles.icon}><Text style={styles.gold}>+</Text></Pressable>
             </View>
           </View>
+          {isBracelet ? <Pressable accessibilityRole="button" style={styles.outline}
+            onPress={() => router.navigate('/(tabs)/try-on')}>
+            <Text style={styles.gold}>Try On · Shan Bracelet</Text>
+          </Pressable> : null}
           {canTryOn ? <Pressable accessibilityRole="button" style={styles.outline}
             onPress={() => router.navigate({ pathname: '/(tabs)/try-on', params: { productId: String(id) } })}>
             <Text style={styles.gold}>Virtual Try-On</Text>

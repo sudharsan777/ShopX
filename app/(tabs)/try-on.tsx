@@ -3,7 +3,8 @@ import {
   ActivityIndicator, AppState, Image, Linking, PermissionsAndroid, Platform,
   Pressable, ScrollView, StyleSheet, Text, View, type ViewProps,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import Svg, { Defs, Ellipse, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 import { useIsFocused } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -13,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCatalog } from '@/components/shop/CatalogProvider';
 import ProductImage from '@/components/shop/ProductImage';
+import { lensPresets, requestSnapTryOn } from '@/components/camera-kit/tryOnEntry';
 import { bracelets, modes, supportsTryOn, type Mode } from '@/components/try-on/catalog';
 
 type CameraStatus = 'starting' | 'searching' | 'tracking' | 'cameraError' | 'noCamera' | 'modelError' | 'permission';
@@ -28,6 +30,7 @@ const CameraView = native ? requireNativeViewManager<ViewProps & {
 }>('ShopXTryOn') : undefined;
 
 const permission = PermissionsAndroid.PERMISSIONS.CAMERA;
+const additionalSnapLenses = Object.entries(lensPresets).filter(([key]) => key !== 'shanBracelet');
 
 export default function TryOnScreen() {
   const { products, requestState, loadProducts } = useCatalog();
@@ -176,6 +179,49 @@ export default function TryOnScreen() {
             </Pressable>
           ))}
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Shan Bracelet — Snapchat AR"
+          onPress={() => {
+            requestSnapTryOn(lensPresets.shanBracelet);
+            router.push('/bracelet-try-on');
+          }}
+          style={({ pressed }) => [styles.snapOption, pressed && styles.snapPressed]}
+        >
+          <View style={styles.snapIcon} accessible={false}>
+            <Svg width={26} height={26} viewBox="0 0 28 28">
+              <Defs>
+                <SvgGradient id="shan-bracelet-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <Stop offset="0%" stopColor="#fff0b8" />
+                  <Stop offset="55%" stopColor="#d9ab57" />
+                  <Stop offset="100%" stopColor="#8b5629" />
+                </SvgGradient>
+              </Defs>
+              <Ellipse cx={14} cy={16} rx={10} ry={7} fill="none" stroke="url(#shan-bracelet-gold)" strokeWidth={2.7} />
+              <Path d="M14 4L18 8L14 12L10 8Z" fill="url(#shan-bracelet-gold)" />
+            </Svg>
+          </View>
+          <Text style={styles.snapTitle}>Shan Bracelet — Snapchat AR</Text>
+          <Ionicons name="chevron-forward" size={17} color="#e8c990" />
+        </Pressable>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.snapOptions}>
+          {additionalSnapLenses.map(([key, lens]) => (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityLabel={lens.title}
+              accessibilityHint={`Opens Snapchat AR with the ${lens.initialFacing === 'front' ? 'front' : 'rear'} camera`}
+              onPress={() => {
+                requestSnapTryOn(lens);
+                router.push('/bracelet-try-on');
+              }}
+              style={({ pressed }) => [styles.snapOption, styles.pickerOption, pressed && styles.snapPressed]}
+            >
+              <Ionicons name={lens.icon ?? 'sparkles-outline'} size={18} color="#e8c990" />
+              <Text style={styles.snapTitle}>{lens.title}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
       </View>
 
       {action ? (
@@ -231,6 +277,14 @@ const styles = StyleSheet.create({
     width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
     backgroundColor: '#211916dd', borderColor: '#efd39a66', borderWidth: 1,
   },
+  snapOption: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10,
+    minHeight: 52, padding: 6, paddingRight: 12, borderRadius: 14, borderWidth: 1,
+    borderColor: '#987645', backgroundColor: '#241b16ee' },
+  snapOptions: { flexGrow: 1, gap: 6 },
+  pickerOption: { minWidth: 134, flexGrow: 1, minHeight: 44, paddingHorizontal: 9, gap: 7 },
+  snapPressed: { opacity: .75 },
+  snapIcon: { width: 38, height: 38, borderRadius: 11, backgroundColor: '#3b2c20', alignItems: 'center', justifyContent: 'center' },
+  snapTitle: { flex: 1, color: '#fff0d4', fontSize: 14, fontWeight: '700' },
   filters: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   filter: {
     minHeight: 44, borderRadius: 24, borderWidth: 1, borderColor: '#d7b97755',
