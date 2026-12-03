@@ -160,7 +160,7 @@ class SnapLensLookupModule : Module() {
         LensesComponent.Repository.QueryCriteria.ById(lensId, groupId)
       ) { result ->
         val lens = (result as? LensesComponent.Repository.Result.Some)?.lenses
-          ?.firstOrNull()
+          ?.firstOrNull { it.id.equals(lensId, ignoreCase = true) }
         main.post {
           if (finished) return@post
           receivedCallback = true
